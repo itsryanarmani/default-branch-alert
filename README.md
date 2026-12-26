@@ -1,8 +1,6 @@
 # default-branch-alert
 
-A composite GitHub Action that turns a failed default-branch workflow run into
-a **persistent, visible artifact** instead of a GitHub notification email
-nobody reads.
+Open one tracking issue when a default-branch workflow fails, and close it when it recovers.
 
 - One open issue per `(workflow, branch)`. A repeat failure comments on the
   existing issue instead of opening a new one.
@@ -14,7 +12,20 @@ nobody reads.
   hardcoded `main`, because several repos in this fleet default to
   `production`, `master`, or something mid-rename.
 
-## Usage
+## Install
+
+Add the action to a workflow job with `uses:`, pinned to an immutable tag:
+
+```yaml
+- uses: itsryanarmani/default-branch-alert@v1.0.0
+```
+
+Consumers pin an **immutable** tag — `@v1.0.0` today — never `@main` and
+never a moving alias like `@v1`. **Tags here never move.** A fix or change
+ships as a new tag (`v1.0.1`, `v1.1.0`, ...); the old tag keeps pointing at
+the old commit forever.
+
+## Quick start
 
 Add a **separate job** that `needs:` the job you're tracking, rather than a
 step inside it. That way this never touches the permissions or steps of a
@@ -58,7 +69,7 @@ make sure that job already carries (or gets) `issues: write`:
           status: ${{ job.status }}
 ```
 
-## Inputs
+### Inputs
 
 | Input           | Required | Default                                    | Notes                                   |
 | --------------- | -------- | ------------------------------------------- | ---------------------------------------- |
@@ -69,20 +80,7 @@ make sure that job already carries (or gets) `issues: write`:
 | `label`         | no       | `default-branch-failure`                     | Created on first use if missing          |
 | `run_url`       | no       | link to the current run                      | Included in the issue/comment            |
 
-## How dedup works
-
-The dedup key is `(workflow_name, branch)`, embedded as a hidden HTML comment
-marker in the issue body. Lookup lists **open** issues carrying the tracking
-label and filters by that marker — a direct list call, not the eventually
-consistent search API — so a burst of failures across a busy pipeline can't
-race into duplicate issues.
-
-## Versioning
-
-Consumers pin an **immutable** tag — `@v1.0.0` today — never `@main` and
-never a moving alias like `@v1`. **Tags here never move.** A fix or change
-ships as a new tag (`v1.0.1`, `v1.1.0`, ...); the old tag keeps pointing at
-the old commit forever.
+## Why
 
 This is a deliberate departure from
 [`itsryanarmani/vibecodereview`](https://github.com/itsryanarmani/vibecodereview),
@@ -112,3 +110,21 @@ If you're adding a new shared action and wondering which convention to
 follow: ask what a bad, unreviewed change would cost. High call volume and
 fast feedback → a moving tag is fine. Low call volume and a failure mode
 that's silent until it matters → pin immutable tags instead.
+
+## How it works
+
+The dedup key is `(workflow_name, branch)`, embedded as a hidden HTML comment
+marker in the issue body. Lookup lists **open** issues carrying the tracking
+label and filters by that marker — a direct list call, not the eventually
+consistent search API — so a burst of failures across a busy pipeline can't
+race into duplicate issues.
+
+## Contributing
+
+Open an issue first, then one pull request for that issue. The shared
+contributing guide, code of conduct and security policy are inherited from the
+organization's `.github` repository.
+
+## License
+
+[MIT](LICENSE)

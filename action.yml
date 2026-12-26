@@ -1,8 +1,7 @@
 name: "default-branch-alert"
 description: >-
-  Opens a tracking issue when a default-branch workflow run fails, updates
-  the same issue on repeat failures instead of creating a new one, and
-  closes it the next time that workflow succeeds on the default branch.
+  Open one tracking issue when a default-branch workflow fails, and close it
+  when it recovers.
 branding:
   icon: "alert-triangle"
   color: "red"
